@@ -29,23 +29,23 @@ export async function POST(req: Request) {
   // thread
   let threadId = b.threadId;
   if (threadId) {
-    const t = await supabase.from('threads').select('id').eq('id', threadId).maybeSingle();
+    const t = await supabase.from('ts_threads').select('id').eq('id', threadId).maybeSingle();
     if (!t.data) return NextResponse.json({ error: 'Thread not found.' }, { status: 404 });
   } else {
-    const t = await supabase.from('threads').insert({ user_id: user.id, project_id: b.projectId ?? null, title: b.question.slice(0, 80), focus: b.focus }).select('id').single();
+    const t = await supabase.from('ts_threads').insert({ user_id: user.id, project_id: b.projectId ?? null, title: b.question.slice(0, 80), focus: b.focus }).select('id').single();
     if (t.error) return NextResponse.json({ error: 'Could not start a thread.' }, { status: 500 });
     threadId = t.data.id;
   }
 
   // history
-  const hist = await supabase.from('messages').select('role,content').eq('thread_id', threadId).order('created_at', { ascending: false }).limit(10);
+  const hist = await supabase.from('ts_messages').select('role,content').eq('thread_id', threadId).order('created_at', { ascending: false }).limit(10);
   const contents: GeminiTurn[] = (hist.data ?? []).reverse().map((m) => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] }));
 
   // attached files (owner-scoped through RLS + storage policy)
   const parts: GeminiPart[] = [{ text: b.question }];
   const attached: string[] = [];
   if (b.fileIds.length) {
-    const rows = await supabase.from('files').select('id,name,path,mime,size').in('id', b.fileIds);
+    const rows = await supabase.from('ts_files').select('id,name,path,mime,size').in('id', b.fileIds);
     for (const f of rows.data ?? []) {
       if (!INLINE_TYPES.includes(f.mime ?? '')) { parts.push({ text: `\n[Attached file "${f.name}" could not be read: unsupported type.]` }); continue; }
       const dl = await supabase.storage.from('client-files').download(f.path);
@@ -60,12 +60,12 @@ export async function POST(req: Request) {
 
   try {
     const out = await generate({ system: RESEARCH_SYSTEM(b.focus), contents, grounded: true });
-    await supabase.from('messages').insert([
+    await supabase.from('ts_messages').insert([
       { thread_id: threadId, user_id: user.id, role: 'user', content: b.question, file_ids: attached },
       { thread_id: threadId, user_id: user.id, role: 'assistant', content: out.text, sources: out.sources },
     ]);
-    await supabase.from('threads').update({ updated_at: new Date().toISOString() }).eq('id', threadId);
-    await supabase.from('usage_events').insert({ user_id: user.id, kind: 'research' });
+    await supabase.from('ts_threads').update({ updated_at: new Date().toISOString() }).eq('id', threadId);
+    await supabase.from('ts_usage_events').insert({ user_id: user.id, kind: 'research' });
     return NextResponse.json({ threadId, answer: out.text, sources: out.sources, remaining: ent.remaining - 1 });
   } catch (e) {
     if (e instanceof GeminiError) return NextResponse.json({ error: e.message, code: e.code }, { status: e.code === 'not_configured' ? 503 : 502 });

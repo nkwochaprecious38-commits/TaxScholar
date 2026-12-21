@@ -9,10 +9,10 @@ export default function ProjectManager({ userId, projects }: { userId: string; p
   const router = useRouter(); const [err, setErr] = useState(''); const supabase = createClient();
   async function add(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr(''); const form = e.currentTarget; const f = new FormData(form);
-    const { error } = await supabase.from('projects').insert({ user_id: userId, name: String(f.get('name')).trim(), client_name: String(f.get('client') || '').trim() || null });
+    const { error } = await supabase.from('ts_projects').insert({ user_id: userId, name: String(f.get('name')).trim(), client_name: String(f.get('client') || '').trim() || null });
     if (error) return setErr(error.message); form.reset(); router.refresh();
   }
-  async function del(p: P) { if (!confirm(`Delete project “${p.name}”? Its files and documents are kept.`)) return; await supabase.from('projects').delete().eq('id', p.id); router.refresh(); }
+  async function del(p: P) { if (!confirm(`Delete project “${p.name}”? Its files and documents are kept.`)) return; await supabase.from('ts_projects').delete().eq('id', p.id); router.refresh(); }
   return (
     <div className="space-y-6">
       <form onSubmit={add} className="glass flex flex-wrap gap-3 rounded-[20px] p-5"><input name="name" required maxLength={120} className="input !w-auto flex-1" placeholder="Project name" /><input name="client" maxLength={120} className="input !w-auto flex-1" placeholder="Client (optional)" /><button className="btn btn-primary">Add project</button></form>

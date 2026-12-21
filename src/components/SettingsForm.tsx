@@ -8,7 +8,7 @@ export default function SettingsForm({ email, name, firm }: { email: string; nam
   async function profile(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const f = new FormData(e.currentTarget); const { data: { user } } = await supabase.auth.getUser(); if (!user) return;
     const full_name = String(f.get('name')).trim(), firm_name = String(f.get('firm')).trim();
-    const [a, b] = await Promise.all([supabase.from('profiles').update({ full_name, firm_name }).eq('id', user.id), supabase.auth.updateUser({ data: { full_name, firm_name } })]);
+    const [a, b] = await Promise.all([supabase.from('ts_profiles').update({ full_name, firm_name }).eq('id', user.id), supabase.auth.updateUser({ data: { full_name, firm_name } })]);
     setMsg(a.error || b.error ? { ok: false, t: (a.error || b.error)!.message } : { ok: true, t: 'Profile saved.' });
   }
   async function password(e: React.FormEvent<HTMLFormElement>) {

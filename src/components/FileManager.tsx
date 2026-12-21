@@ -22,14 +22,14 @@ export default function FileManager({ userId, files, projects }: { userId: strin
       const path = `${userId}/${crypto.randomUUID()}-${f.name.replace(/[^\w.\-]+/g, '_')}`;
       const up = await supabase.storage.from('client-files').upload(path, f, { contentType: mime });
       if (up.error) { setErr(`Upload failed: ${up.error.message}`); continue; }
-      const ins = await supabase.from('files').insert({ user_id: userId, project_id: project || null, name: f.name, path, mime, size: f.size });
+      const ins = await supabase.from('ts_files').insert({ user_id: userId, project_id: project || null, name: f.name, path, mime, size: f.size });
       if (ins.error) { await supabase.storage.from('client-files').remove([path]); setErr(`Could not record “${f.name}”: ${ins.error.message}`); }
     }
     setBusy(false); if (input.current) input.current.value = ''; router.refresh();
   }
   async function del(f: F) {
     if (!confirm(`Delete “${f.name}”?`)) return;
-    await supabase.storage.from('client-files').remove([f.path]); await supabase.from('files').delete().eq('id', f.id); router.refresh();
+    await supabase.storage.from('client-files').remove([f.path]); await supabase.from('ts_files').delete().eq('id', f.id); router.refresh();
   }
   async function open(f: F) {
     const { data, error } = await supabase.storage.from('client-files').createSignedUrl(f.path, 60);

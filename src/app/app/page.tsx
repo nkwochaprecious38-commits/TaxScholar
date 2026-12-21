@@ -9,9 +9,9 @@ export default async function Dashboard() {
   const { data: { user } } = await supabase.auth.getUser();
   const ent = await getEntitlement(supabase, user!.id);
   const [threads, docs, files] = await Promise.all([
-    supabase.from('threads').select('id,title,focus,updated_at').order('updated_at', { ascending: false }).limit(5),
-    supabase.from('documents').select('id,title,kind,created_at').order('created_at', { ascending: false }).limit(5),
-    supabase.from('files').select('id', { count: 'exact', head: true }),
+    supabase.from('ts_threads').select('id,title,focus,updated_at').order('updated_at', { ascending: false }).limit(5),
+    supabase.from('ts_documents').select('id,title,kind,created_at').order('created_at', { ascending: false }).limit(5),
+    supabase.from('ts_files').select('id', { count: 'exact', head: true }),
   ]);
   const first = ((user!.user_metadata?.full_name as string) || '').split(' ')[0];
   const fmt = (d: string) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });

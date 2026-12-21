@@ -8,7 +8,7 @@ export default function DocActions({ id, title, content }: { id: string; title: 
   const router = useRouter(); const [copied, setCopied] = useState(false);
   async function del() {
     if (!confirm('Delete this document permanently?')) return;
-    await createClient().from('documents').delete().eq('id', id); router.push('/app/documents'); router.refresh();
+    await createClient().from('ts_documents').delete().eq('id', id); router.push('/app/documents'); router.refresh();
   }
   return (
     <div className="flex flex-wrap gap-2 text-sm">

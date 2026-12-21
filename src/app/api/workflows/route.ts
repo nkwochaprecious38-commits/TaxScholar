@@ -31,9 +31,9 @@ export async function POST(req: Request) {
       contents: [{ role: 'user', parts: [{ text: `Workflow: ${wf.title}\n\nInputs:\n${brief}` }] }], grounded: wf.grounded, temperature: 0.3,
     });
     const title = `${wf.title}: ${parsed.data.inputs.client || parsed.data.inputs.noticeType || parsed.data.inputs.returnType || 'Untitled'}`.slice(0, 120);
-    const doc = await supabase.from('documents').insert({ user_id: user.id, project_id: parsed.data.projectId ?? null, kind: wf.id, title, inputs: parsed.data.inputs, content: out.text + (out.sources.length ? `\n\n## Sources consulted\n${out.sources.map((s) => `- [${s.title}](${s.url})`).join('\n')}` : '') }).select('id').single();
+    const doc = await supabase.from('ts_documents').insert({ user_id: user.id, project_id: parsed.data.projectId ?? null, kind: wf.id, title, inputs: parsed.data.inputs, content: out.text + (out.sources.length ? `\n\n## Sources consulted\n${out.sources.map((s) => `- [${s.title}](${s.url})`).join('\n')}` : '') }).select('id').single();
     if (doc.error) return NextResponse.json({ error: 'Generated, but could not save the document.' }, { status: 500 });
-    await supabase.from('usage_events').insert({ user_id: user.id, kind: 'workflow' });
+    await supabase.from('ts_usage_events').insert({ user_id: user.id, kind: 'workflow' });
     return NextResponse.json({ id: doc.data.id });
   } catch (e) {
     if (e instanceof GeminiError) return NextResponse.json({ error: e.message, code: e.code }, { status: e.code === 'not_configured' ? 503 : 502 });

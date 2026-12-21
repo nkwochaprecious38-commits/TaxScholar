@@ -10,7 +10,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const ent = await getEntitlement(supabase, user!.id);
-  const { data: sub } = await supabase.from('subscriptions').select('plan,status,current_period_end').eq('user_id', user!.id).maybeSingle();
+  const { data: sub } = await supabase.from('ts_subscriptions').select('plan,status,current_period_end').eq('user_id', user!.id).maybeSingle();
   const withRef = (link: string) => { if (!link) return ''; const u = new URL(link); u.searchParams.set('client_reference_id', user!.id); if (user!.email) u.searchParams.set('prefilled_email', user!.email); return u.toString(); };
   return (
     <div className="fade-in"><PageHead title="Billing & plan" sub="Plans activate when Stripe confirms your payment. Card details are handled entirely by Stripe." />

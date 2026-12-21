@@ -9,7 +9,7 @@ export default function ContactForm() {
     e.preventDefault(); setErr(''); setState('busy');
     const form = e.currentTarget;
     const f = new FormData(form);
-    const { error } = await createClient().from('contact_messages').insert({
+    const { error } = await createClient().from('ts_contact_messages').insert({
       name: String(f.get('name')).trim(), email: String(f.get('email')).trim(), topic: String(f.get('topic')), message: String(f.get('message')).trim(),
     });
     if (error) { setErr('We could not send your message. Please try again shortly.'); setState('idle'); return; }

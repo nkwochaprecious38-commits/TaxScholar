@@ -8,7 +8,7 @@ export default async function Doc({ params }: { params: Promise<{ id: string }> 
   const id = (await params).id;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const { data } = await supabase.from('documents').select('id,title,content,created_at').eq('id', id).maybeSingle();
+  const { data } = await supabase.from('ts_documents').select('id,title,content,created_at').eq('id', id).maybeSingle();
   if (!data) notFound();
   return (
     <div className="fade-in"><Link href="/app/documents" className="no-print text-sm text-white/60 hover:text-white">← All documents</Link>
