@@ -35,7 +35,7 @@ export default function HeaderNav({ signedIn }: { signedIn: boolean }) {
         <Link href="/agentic-workflows" className="underline underline-offset-2">Read more</Link>
       </div>
       <header className="sticky top-0 z-40 border-b border-white/15 bg-[#0f0f0f]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 lg:px-6">
+        <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 lg:px-6">
           <div className="flex items-center gap-8">
             <Logo size="sm" />
             <nav className="hidden items-center lg:flex">

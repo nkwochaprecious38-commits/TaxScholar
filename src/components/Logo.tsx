@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
-/** TaxScholar logo lockup. The supplied artwork has a white ground, so it sits on a white chip on dark pages. */
-export default function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
-  const h = size === 'lg' ? 96 : size === 'sm' ? 54 : 64;
+/** TaxScholar logo (transparent, recolored for the dark theme). `stacked` = mark above the name. */
+export default function Logo({ size = 'md', stacked = false }: { size?: 'sm' | 'md' | 'lg'; stacked?: boolean }) {
+  const h = stacked ? (size === 'lg' ? 150 : 110) : size === 'lg' ? 64 : size === 'sm' ? 40 : 48;
+  const src = stacked ? '/logo.png' : '/logo-horizontal.png';
+  const ratio = stacked ? 554 / 374 : 542 / 120;
   return (
-    <Link href="/" aria-label="TaxScholar home" className="inline-flex items-center rounded-xl bg-white px-2.5 py-1 shadow-[0_2px_14px_rgba(0,0,0,.35)]">
-      <Image src="/logo.png" alt="TaxScholar" width={Math.round(h * 570 / 410)} height={h} priority style={{ height: h, width: 'auto' }} />
+    <Link href="/" aria-label="TaxScholar home" className="inline-flex items-center">
+      <Image src={src} alt="TaxScholar" width={Math.round(h * ratio)} height={h} priority style={{ height: h, width: 'auto' }} />
     </Link>
   );
 }

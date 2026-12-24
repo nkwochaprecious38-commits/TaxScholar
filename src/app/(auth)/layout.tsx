@@ -6,7 +6,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="relative grid min-h-screen overflow-hidden lg:grid-cols-2">
       <div className="glow-hero" />
       <div className="relative hidden flex-col justify-between p-12 lg:flex">
-        <Logo size="md" />
+        <Logo size="lg" />
         <div><h2 className="h-display max-w-md text-5xl">Tax research you can rely on</h2>
           <p className="mt-6 max-w-md text-lg text-white/80">Defensible answers in seconds, with sources you can verify and workflows that turn research into review-ready work.</p></div>
         <p className="text-sm text-white/50">Research assistance, not tax or legal advice.</p>
